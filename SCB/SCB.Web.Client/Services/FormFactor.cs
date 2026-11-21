@@ -17,7 +17,7 @@ namespace SCB.Web.Client.Services
 
         public string GetPlatformType()
         {
-            return Environment.OSVersion.ToString();
+            return Environment.OSVersion.ToString().Replace("Other", "Web Assembly");
         }
 
         public string GetIP_WAN()
