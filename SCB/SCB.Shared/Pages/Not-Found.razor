@@ -1,0 +1,15 @@
+@page "/not-found"
+
+@page "/{*path}"
+
+@layout MainLayout
+
+@* The catch-all route ("/{*path}") matches every URL that no other page claims, so the
+   router never falls into its "non-component URL -> forceLoad" path, which reloads the
+   whole BlazorWebView in MAUI (the flicker). Specific routes always win over a catch-all. *@
+
+Content you requested could not be found.
+
+@code {
+    [Parameter] public string? Path { get; set; }
+}

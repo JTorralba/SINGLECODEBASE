@@ -1,0 +1,17 @@
+﻿<nav id="@Id" class="sidebar sidebar-@Side @(IsOpen ? "open" : null)" aria-label="@Label">
+    @ChildContent
+</nav>
+
+@code {
+    /// <summary>Element id (referenced by the toggle button's aria-controls).</summary>
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+
+    /// <summary>"left" or "right"; selects the positioning styles.</summary>
+    [Parameter, EditorRequired] public string Side { get; set; } = "left";
+
+    [Parameter] public string? Label { get; set; }
+
+    [Parameter] public bool IsOpen { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

@@ -1,0 +1,25 @@
+﻿<Sidebar Id="sidebar-left" Side="left" Label="Left menu" IsOpen="IsOpen">
+    <NavLink class="nav-link" href="" Match="NavLinkMatch.All" @onclick="OnNavigate">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" /></svg>
+        <span>Home</span>
+    </NavLink>
+    <NavLink class="nav-link" href="dashboard" @onclick="OnNavigate">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" /></svg>
+        <span>Dashboard</span>
+    </NavLink>
+    <NavLink class="nav-link" href="users" @onclick="OnNavigate">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" /></svg>
+        <span>Users</span>
+    </NavLink>
+    <NavLink class="nav-link" href="about" @onclick="OnNavigate">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" /></svg>
+        <span>About</span>
+    </NavLink>
+</Sidebar>
+
+@code {
+    [Parameter] public bool IsOpen { get; set; }
+
+    /// <summary>Raised when a link is clicked (the layout uses it to close the sidebars).</summary>
+    [Parameter] public EventCallback OnNavigate { get; set; }
+}

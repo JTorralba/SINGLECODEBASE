@@ -1,0 +1,97 @@
+/* ==========================================================================
+   Sidebars (overlay: fixed between the bars, never affect main layout)
+   Design tokens (--bar-h, --align, ...) are inherited from .page in MainLayout.
+   ========================================================================== */
+.sidebar {
+    position: fixed;
+    top: calc(var(--bar-h) + env(safe-area-inset-top));
+    /* Height follows the links; it only grows up to the space between the bars, then scrolls */
+    height: auto;
+    max-height: calc(100vh - 2 * var(--bar-h) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 2 * var(--bar-h) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    /* Width follows the widest link; it only grows up to --sidebar-w, then text wraps */
+    width: max-content;
+    max-width: var(--sidebar-w);
+    z-index: 20;
+    box-sizing: border-box;
+    padding: 0.5rem 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--ms-purple);
+    color: var(--on-purple);
+    visibility: hidden;
+    transition: transform 0.25s ease, visibility 0s linear 0.25s;
+}
+
+.sidebar-left {
+    left: 0;
+    /* Darkest at the top, where it meets the top bar */
+    background-image: linear-gradient(180deg, var(--ms-purple-classic), var(--ms-purple) 55%, var(--ms-purple-light));
+    transform: translateX(-100%);
+    border-right: 1px solid var(--line);
+    box-shadow: 4px 0 12px rgba(0, 0, 0, 0.25);
+}
+
+.sidebar-right {
+    /* Anchored to the bottom bar: its lower edge sits directly on top of it */
+    top: auto;
+    bottom: calc(var(--bar-h) + env(safe-area-inset-bottom));
+    right: 0;
+    /* Darkest at the bottom, where it meets the bottom bar */
+    background-image: linear-gradient(0deg, var(--ms-purple-classic), var(--ms-purple) 55%, var(--ms-purple-light));
+    transform: translateX(100%);
+    border-left: 1px solid var(--line);
+    box-shadow: -4px 0 12px rgba(0, 0, 0, 0.25);
+}
+
+.sidebar.open {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform 0.25s ease, visibility 0s;
+}
+
+/* Links (NavLink renders an <a> inside a child component, hence ::deep) */
+.sidebar ::deep .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: var(--icon-box);
+    box-sizing: border-box;
+    color: inherit;
+    text-decoration: none;
+    font-size: 1rem;
+    -webkit-tap-highlight-color: transparent;
+}
+
+    .sidebar ::deep .nav-link svg {
+        width: var(--icon-size);
+        height: var(--icon-size);
+        flex: none;
+        fill: currentColor;
+    }
+
+/* Left: icon glyph starts exactly where the top-bar menu glyph starts */
+.sidebar-left ::deep .nav-link {
+    padding: 0 1rem 0 var(--align);
+}
+
+/* Right: icon first, then text (same order as the left sidebar) */
+.sidebar-right ::deep .nav-link {
+    padding: 0 var(--align) 0 1rem;
+}
+
+/* Text (and icon) color change on hover only; clicked/active/visited look identical to normal */
+.sidebar ::deep .nav-link:hover {
+    color: #D9C2F5;
+}
+
+.sidebar ::deep .nav-link:focus-visible {
+    outline: 2px solid var(--on-purple);
+    outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar {
+        transition: none;
+    }
+}

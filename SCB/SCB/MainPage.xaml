@@ -1,7 +1,8 @@
-﻿<ContentPage xmlns:local="clr-namespace:SCB"
+<ContentPage xmlns:local="clr-namespace:SCB"
              xmlns:shared="clr-namespace:SCB.Shared;assembly=SCB.Shared"
              x:Class="SCB.MainPage"
-             BackgroundColor="{DynamicResource PageBackgroundColor}">
+             BackgroundColor="#000000"
+             SafeAreaEdges="None">
 
     <BlazorWebView x:Name="blazorWebView" HostPage="wwwroot/index.html">
         <BlazorWebView.RootComponents>
