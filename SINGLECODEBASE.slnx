@@ -1,6 +1,8 @@
 <Solution>
-  <Project Path="SCB/SCB.Shared/SCB.Shared.csproj" />
-  <Project Path="SCB/SCB.Web.Client/SCB.Web.Client.csproj" />
-  <Project Path="SCB/SCB.Web/SCB.Web.csproj" />
-  <Project Path="SCB/SCB/SCB.csproj" />
+  <Project Path="SCB/SCB.Shared/SCB.Shared.csproj" Id="8afb1a21-b17f-4c65-9621-36a1ee452cc0" />
+  <Project Path="SCB/SCB.Web.Client/SCB.Web.Client.csproj" Id="92cc0508-80a3-4dca-95b3-50012934739e" />
+  <Project Path="SCB/SCB.Web/SCB.Web.csproj" Id="5011952a-8a83-4fc4-9166-c1903b51d594" />
+  <Project Path="SCB/SCB/SCB.csproj" Id="3f114166-c61f-419b-ba74-1cc66221e0df">
+    <Deploy Solution="Debug|*" />
+  </Project>
 </Solution>
