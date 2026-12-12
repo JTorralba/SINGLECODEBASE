@@ -1,4 +1,6 @@
+using SCB.Shared.Services;
 using SCB.Web.Components;
+using SCB.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -6,6 +8,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()
     .AddInteractiveWebAssemblyComponents();
+
+builder.Services.AddSingleton<IFormFactor, FormFactor>();
 
 var app = builder.Build();
 

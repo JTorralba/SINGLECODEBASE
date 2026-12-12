@@ -1,4 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
+using SCB.Services;
+using SCB.Shared.Services;
 
 namespace SCB
 {
@@ -13,6 +15,8 @@ namespace SCB
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                 });
+
+            builder.Services.AddSingleton<IFormFactor, FormFactor>();
 
             builder.Services.AddMauiBlazorWebView();
 
