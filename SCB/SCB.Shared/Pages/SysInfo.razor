@@ -50,7 +50,8 @@
                 ("Name", asmName.Name.Substring(0, asmName.Name.IndexOf('.')) ?? "N/A"),
                 ("Version", asmName.Version?.ToString().ToUpper() ?? "N/A"),
                 ("Blazor", BlazorType.ToUpper()),
-                ("Paltform", PlatformType.ToUpper())
+                ("Paltform", PlatformType.ToUpper()),
+                ("SDK", RuntimeInformation.OSDescription.ToUpper())
             }),
             new("Hardware", new()
             {

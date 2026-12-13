@@ -35,10 +35,10 @@
 }
 
 /* Wider screens: label and value side by side */
-@media (min-width: 128px) {
+@media (min-width: 768px) {
     .row {
-        grid-template-columns: 10rem minmax(0, 1fr);
-        gap: 1rem;
+        grid-template-columns: 9rem minmax(0, 1fr);
+        gap: 0.825rem;
         align-items: baseline;
     }
 }
