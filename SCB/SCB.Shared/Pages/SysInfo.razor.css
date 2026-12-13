@@ -35,9 +35,9 @@
 }
 
 /* Wider screens: label and value side by side */
-@media (min-width: 600px) {
+@media (min-width: 128px) {
     .row {
-        grid-template-columns: 12rem minmax(0, 1fr);
+        grid-template-columns: 10rem minmax(0, 1fr);
         gap: 1rem;
         align-items: baseline;
     }

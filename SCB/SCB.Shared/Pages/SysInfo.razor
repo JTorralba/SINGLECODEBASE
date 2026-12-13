@@ -17,11 +17,6 @@
 <section class="sysinfo">
     @foreach (var group in Groups)
     {
-        @* if (group.Title.ToLower() == "blazor" && !GreenLight)
-        {
-            continue;
-        } *@
-
         <h3>@group.Title</h3>
         <dl>
             @foreach (var (label, value) in group.Items)
@@ -50,42 +45,20 @@
 
         Groups = new List<InfoGroup>
         {
-            new("Blazor", new()
+            new("Software", new()
             {
-                ("Type", BlazorType.ToUpper()),
+                ("Name", asmName.Name.Substring(0, asmName.Name.IndexOf('.')) ?? "N/A"),
+                ("Version", asmName.Version?.ToString().ToUpper() ?? "N/A"),
+                ("Blazor", BlazorType.ToUpper()),
+                ("Paltform", PlatformType.ToUpper())
+            }),
+            new("Hardware", new()
+            {
                 ("Device", DeviceType.ToUpper()),
-                ("Paltform", PlatformType.ToUpper()),
-                ("WAN", IP_WAN.ToUpper()),
-                ("LAN", IP_LAN.ToUpper()),
-                ("Time", TimeStamp.ToUpper()),
-            }),
-            new("Application", new()
-            {
-                ("Name", asmName.Name ?? "Unknown"),
-                ("Version", informational.ToUpper() ?? asmName.Version?.ToString().ToUpper() ?? "N/A"),
-                ("Environment", Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "N/A"),
-            }),
-            new(".NET", new()
-            {
-                ("Version", RuntimeInformation.FrameworkDescription.ToUpper()),
-                ("Identifier", RuntimeInformation.RuntimeIdentifier.ToUpper()),
                 ("Architecture", RuntimeInformation.ProcessArchitecture.ToString().ToUpper()),
-                ("64-Bit", Environment.Is64BitProcess ? "TRUE" : "FALSE"),
-            }),
-            new("OS", new()
-            {
-                ("Description", RuntimeInformation.OSDescription.ToUpper()),
-                ("Architecture", RuntimeInformation.OSArchitecture.ToString().ToUpper()),
-                ("Processors", Environment.ProcessorCount.ToString(CultureInfo.CurrentCulture).ToUpper()),
-            }),
-            new("Locality", new()
-            {
-                ("Culture", CultureInfo.CurrentCulture.Name.ToUpper() is { Length: > 0 } c ? c : "N/A"),
-                ("UI Culture", CultureInfo.CurrentUICulture.Name.ToUpper() is { Length: > 0 } u ? u : "N/A"),
-                ("Time Zone", TimeZoneInfo.Local.DisplayName.ToUpper()),
-                ("Local Time", DateTime.Now.ToString("F", CultureInfo.CurrentCulture).ToUpper()),
-                ("UTC Time", DateTime.UtcNow.ToString("F", CultureInfo.CurrentCulture).ToUpper()),
-            }),
+                ("WAN", IP_WAN.ToUpper()),
+                ("LAN", IP_LAN.ToUpper())
+            })
         };
     }
 
@@ -172,6 +145,5 @@
         Refresh();
 
         StateHasChanged();
-
     }
 }
