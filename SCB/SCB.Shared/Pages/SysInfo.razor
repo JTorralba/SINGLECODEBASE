@@ -2,17 +2,14 @@
 
 @layout MainLayout
 
-<PageTitle>SysInfo</PageTitle>
-
-@using System.Globalization
-@using System.Reflection
 @using System.Runtime.InteropServices
 
 @using SCB.Shared.Services
 
 @inject IJSRuntime JS
-
 @inject IFormFactor FormFactor
+
+<PageTitle>SysInfo</PageTitle>
 
 <section class="sysinfo">
     @foreach (var group in Groups)
@@ -31,39 +28,35 @@
 </section>
 
 @code {
-    private record InfoGroup(string Title, List<(string Label, string Value)> Items);
+    private record GroupInfo(string Title, List<(string Label, string Value)> Items);
 
-    private List<InfoGroup> Groups = new();
+    private List<GroupInfo> Groups = new();
 
     protected override void OnInitialized() => Refresh();
 
     private void Refresh()
     {
-        var asm = typeof(SysInfo).Assembly;
-        var asmName = asm.GetName();
-        var informational = asm.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        var assembly = typeof(SysInfo).Assembly.GetName();
 
-        Groups = new List<InfoGroup>
+        Groups = new List<GroupInfo>
         {
             new("Software", new()
             {
-                ("Name", asmName.Name.Substring(0, asmName.Name.IndexOf('.')) ?? "N/A"),
-                ("Version", asmName.Version?.ToString().ToUpper() ?? "N/A"),
-                ("Blazor", BlazorType.ToUpper()),
-                ("Paltform", PlatformType.ToUpper()),
-                ("SDK", RuntimeInformation.OSDescription.ToUpper())
+                ("Name", assembly.Name.Substring(0, assembly.Name.IndexOf('.')) ?? "N/A"),
+                ("Version", assembly.Version?.ToString().ToUpper() ?? "N/A"),
+                ("Blazor", BlazorType.ToUpper() ?? "N/A"),
+                ("Paltform", PlatformType.ToUpper() ?? "N/A"),
+                ("SDK", RuntimeInformation.OSDescription.ToUpper() ?? "N/A")
             }),
             new("Hardware", new()
             {
-                ("Device", DeviceType.ToUpper()),
-                ("Architecture", RuntimeInformation.ProcessArchitecture.ToString().ToUpper()),
-                ("WAN", IP_WAN.ToUpper()),
-                ("LAN", IP_LAN.ToUpper())
+                ("Device", DeviceType.ToUpper() ?? "N/A"),
+                ("Architecture", RuntimeInformation.ProcessArchitecture.ToString().ToUpper() ?? "N/A"),
+                ("WAN", IP_WAN.ToUpper() ?? "N/A"),
+                ("LAN", IP_LAN.ToUpper() ?? "N/A")
             })
         };
     }
-
-    private bool GreenLight = false;
 
     private string BlazorType => FormFactor.GetBlazorType();
     private string DeviceType => FormFactor.GetDeviceType();
@@ -86,34 +79,34 @@
 
             try
             {
-                var JSON = await JS.InvokeAsync<JsonElement>("eval", "fetch('https://api.ipify.org').then((body)=>body.text())");
+                var json = await JS.InvokeAsync<JsonElement>("eval", "fetch('https://api.ipify.org').then((body)=>body.text())");
 
-                var Result = JSON.GetString();
+                var result = json.GetString();
 
-                if (string.IsNullOrEmpty(Result))
+                if (string.IsNullOrEmpty(result))
                 {
-                    Result = "WAN?";
+                    result = "WAN?";
                 }
 
-                IP_WAN = Result;
+                IP_WAN = result;
             }
-            catch (Exception X)
+            catch (Exception x)
             {
                 IP_WAN = "WAN?";
             }
 
             try
             {
-                var Result = await JS.InvokeAsync<string>("GetLocalIPAddress");
+                var result = await JS.InvokeAsync<string>("GetLocalIPAddress");
 
-                if (string.IsNullOrEmpty(Result))
+                if (string.IsNullOrEmpty(result))
                 {
-                    Result = "WebRTC?";
+                    result = "WebRTC?";
                 }
 
-                IP_LAN = Result;
+                IP_LAN = result;
             }
-            catch (Exception X)
+            catch (Exception x)
             {
                 IP_LAN = "WebRTC?";
             }
@@ -127,21 +120,19 @@
 
         try
         {
-            var Result = await JS.InvokeAsync<string>("GetTimeStamp");
+            var result = await JS.InvokeAsync<string>("GetTimeStamp");
 
-            if (string.IsNullOrEmpty(Result))
+            if (string.IsNullOrEmpty(result))
             {
-                Result = "TimeStamp?";
+                result = "TimeStamp?";
             }
 
-            TimeStamp = Result;
+            TimeStamp = result;
         }
-        catch (Exception X)
+        catch (Exception x)
         {
             TimeStamp = "TimeStamp?";
         }
-
-        GreenLight = true;
 
         Refresh();
 
