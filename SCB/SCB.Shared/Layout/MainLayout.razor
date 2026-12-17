@@ -83,7 +83,7 @@
         ["privacy"] = "Privacy",
         ["terms"] = "Terms",
         ["help"] = "Help",
-        ["system"] = "System"
+        ["sysinfo"] = "SysInfo"
      };
 
     // The router passes a new Body every time it renders a page, so this runs in the
@@ -105,8 +105,8 @@
 
         try
         {
-            titleModule ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/pageTitle.js");
-            await titleModule.InvokeVoidAsync("setTitle", title);
+            var result = await JS.InvokeAsync<string>("setTitle", title);
+
             browserTitle = title;
         }
         catch (JSDisconnectedException)
@@ -115,7 +115,7 @@
         }
         catch (Exception ex) when (ex is JSException or InvalidOperationException or OperationCanceledException)
         {
-            // The tab title is cosmetic, so a failure here (for example pageTitle.js not
+            // The tab title is cosmetic, so a failure here (for example app.js not
             // found) must never trigger the "unhandled error" bar. Log it and stop retrying.
             titleUpdatesFailed = true;
             Logger.LogWarning(ex, "Could not update the browser tab title.");

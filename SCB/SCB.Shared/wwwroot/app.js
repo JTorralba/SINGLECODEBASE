@@ -40,3 +40,12 @@ async function GetLocalIPAddress() {
         }
     });
 };
+
+// sets the browser tab/window title
+// does nothing if it is already correct
+// the title is never cleared and reset between navigations.
+async function setTitle(title) {
+    if (document.title !== title) {
+        document.title = title;
+    }
+}
