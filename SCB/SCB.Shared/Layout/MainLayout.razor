@@ -2,13 +2,13 @@
 
 @implements IAsyncDisposable
 
-@using System.Reflection
 @using Microsoft.Extensions.Logging
 @using Microsoft.JSInterop
+@using System.Reflection
 
-@inject NavigationManager Nav
 @inject IJSRuntime JS
 @inject ILogger<MainLayout> Logger
+@inject NavigationManager Nav
 
 <!-- The browser tab title is set from code (see OnAfterRenderAsync) using the same
      value as the top bar. Do not add <PageTitle> here or on pages: it clears the
@@ -27,21 +27,21 @@
 
     <!-- TOP BAR -->
     <header class="bar topbar">
-        <button type="button" class="menu-btn menu-btn-left" aria-label="Toggle left menu" title="Left menu"
-                aria-controls="sidebar-left" aria-expanded="@leftOpen.ToString().ToLowerInvariant()"
+        <button type="button" class="menu-btn" aria-label="Toggle Main Menu" title="Main Menu"
+                aria-controls="sidebar-left" aria-expanded="@OpenLeft.ToString().ToLowerInvariant()"
                 @onclick="ToggleLeft">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z" /></svg>
         </button>
-        <h1 class="title">@title</h1>
+        <h1 class="title">@Title</h1>
         <span class="bar-spacer" aria-hidden="true"></span>
     </header>
 
     <!-- SIDEBARS -->
-    <SidebarLeft IsOpen="leftOpen" OnNavigate="CloseAll" />
-    <SidebarRight IsOpen="rightOpen" OnNavigate="CloseAll" />
+    <SidebarLeft IsOpen="OpenLeft" OnNavigate="CloseAll" />
+    <SidebarRight IsOpen="OpenRight" OnNavigate="CloseAll" />
 
     <!-- Dim overlay behind an open sidebar (phones/tablets only; never moves content) -->
-    <div class="scrim @(leftOpen || rightOpen ? "open" : null)" aria-hidden="true" @onclick="CloseAll"></div>
+    <div class="scrim @(OpenLeft || OpenRight ? "open" : null)" aria-hidden="true" @onclick="CloseAll"></div>
 
     <!-- MAIN CONTENT (clicking anywhere in it closes the sidebars) -->
     <main class="content" @onclick="CloseAll">
@@ -52,8 +52,8 @@
     <footer class="bar bottombar">
         <span class="bar-spacer" aria-hidden="true"></span>
         <p class="copyright">&copy; @DateTime.Now.Year All rights reserved.</p>
-        <button type="button" class="menu-btn menu-btn-right" aria-label="Toggle settings menu" title="Settings"
-                aria-controls="sidebar-right" aria-expanded="@rightOpen.ToString().ToLowerInvariant()"
+        <button type="button" class="menu-btn" aria-label="Toggle Settings Menu" title="Settings Menu"
+                aria-controls="sidebar-right" aria-expanded="@OpenRight.ToString().ToLowerInvariant()"
                 @onclick="ToggleRight">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" /></svg>
         </button>
@@ -68,23 +68,20 @@
 </div>
 
 @code {
-    private bool leftOpen;
-    private bool rightOpen;
-    private string title = "";
+    private bool OpenLeft;
+    private bool OpenRight;
+
+    private string Title = "";
+    private string? TitleBrowser; // last value written to document.title
+    private IJSObjectReference? TitleModule;
+    private bool TitleUpdatesFailed;
 
     // Route (relative to the base URL) -> title shown in the top bar.
     private static readonly Dictionary<string, string> Titles = new(StringComparer.OrdinalIgnoreCase)
     {
         [""] = "Home",
-        ["dashboard"] = "Dashboard",
-        ["users"] = "Users",
-        ["about"] = "About",
-        ["contact"] = "Contact",
-        ["privacy"] = "Privacy",
-        ["terms"] = "Terms",
-        ["help"] = "Help",
         ["sysinfo"] = "SysInfo"
-     };
+    };
 
     // The router passes a new Body every time it renders a page, so this runs in the
     // same render pass as the content swap. The title therefore changes together with
@@ -92,22 +89,18 @@
     // router has rendered the new content) and with no extra StateHasChanged render.
     protected override void OnParametersSet() => UpdateTitle();
 
-    private IJSObjectReference? titleModule;
-    private string? browserTitle;   // last value written to document.title
-    private bool titleUpdatesFailed;
-
     // Runs after the page has rendered (never during prerendering). The browser title is
     // written only when it differs from the last value, and the JS side also skips the
     // write if document.title already matches, so it is never cleared and re-set.
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    protected override async Task OnAfterRenderAsync(bool FirstRender)
     {
-        if (titleUpdatesFailed || title == browserTitle) return;
+        if (TitleUpdatesFailed || Title == TitleBrowser) return;
 
         try
         {
-            var result = await JS.InvokeAsync<string>("setTitle", title);
+            var result = await JS.InvokeAsync<string>("SetTitle", Title);
 
-            browserTitle = title;
+            TitleBrowser = Title;
         }
         catch (JSDisconnectedException)
         {
@@ -117,17 +110,22 @@
         {
             // The tab title is cosmetic, so a failure here (for example app.js not
             // found) must never trigger the "unhandled error" bar. Log it and stop retrying.
-            titleUpdatesFailed = true;
+            TitleUpdatesFailed = true;
             Logger.LogWarning(ex, "Could not update the browser tab title.");
         }
     }
 
     public async ValueTask DisposeAsync()
     {
-        if (titleModule is null) return;
+        if (TitleModule is null) return;
 
-        try { await titleModule.DisposeAsync(); }
-        catch (Exception ex) when (ex is JSDisconnectedException or JSException or InvalidOperationException) { }
+        try
+        {
+            await TitleModule.DisposeAsync();
+        }
+        catch (Exception X) when (X is JSDisconnectedException or JSException or InvalidOperationException)
+        {
+        }
     }
 
     private void UpdateTitle()
@@ -146,7 +144,7 @@
         // /contact would show "Contact" while the router is still deciding there is no
         // such page, then "Not-Found", then "Contact" again as the URL bounces around.
         // Now every state of a missing page resolves to the same "Not-Found" title.
-        title = RoutedSegments.Contains(firstSegment) && Titles.TryGetValue(firstSegment, out var t)
+        Title = RoutedSegments.Contains(firstSegment) && Titles.TryGetValue(firstSegment, out var t)
             ? t
             : "";
     }
@@ -166,7 +164,7 @@
                 var template = route.Template.Trim('/');
 
                 var brace = template.IndexOf('{');
-                if (brace == 0) continue;              // "{id}" / "{*catchall}" at the root: not a fixed segment
+                if (brace == 0) continue; // "{id}" / "{*catchall}" at the root: not a fixed segment
                 if (brace > 0) template = template[..brace];
 
                 segments.Add(template.Split('/', 2)[0]);
@@ -179,19 +177,19 @@
     // Opening one sidebar closes the other, so they never overlap on small screens.
     private void ToggleLeft()
     {
-        leftOpen = !leftOpen;
-        rightOpen = false;
+        OpenLeft = !OpenLeft;
+        OpenRight = false;
     }
 
     private void ToggleRight()
     {
-        rightOpen = !rightOpen;
-        leftOpen = false;
+        OpenRight = !OpenRight;
+        OpenLeft = false;
     }
 
     private void CloseAll()
     {
-        leftOpen = false;
-        rightOpen = false;
+        OpenLeft = false;
+        OpenRight = false;
     }
 }
