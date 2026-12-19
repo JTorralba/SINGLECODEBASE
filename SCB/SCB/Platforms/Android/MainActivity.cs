@@ -8,7 +8,7 @@ using AndroidSpecific = Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpe
 
 namespace A
 {
-    [Activity(Theme = "@style/Maui.SplashTheme", MainLauncher = true, WindowSoftInputMode = SoftInput.AdjustResize, ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density)]
+    [Activity(Theme = "@style/SCB.SplashTheme", MainLauncher = true, WindowSoftInputMode = SoftInput.AdjustResize, ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density)]
     public class MainActivity : MauiAppCompatActivity
     {
         protected override void OnCreate(Bundle? savedInstanceState)
@@ -25,6 +25,10 @@ namespace A
             });
 
             base.OnCreate(savedInstanceState);
+
+            // keep the bars black after the splash
+            Window?.SetStatusBarColor(Android.Graphics.Color.Black);
+            Window?.SetNavigationBarColor(Android.Graphics.Color.Black);
 
             // MAUI defaults to "Pan", which slides the whole page up when the keyboard opens.
             if (Microsoft.Maui.Controls.Application.Current is { } app)
