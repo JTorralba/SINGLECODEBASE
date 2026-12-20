@@ -9,19 +9,256 @@
     <link rel="stylesheet" href="_content/SCB.Shared/app.css" />
     <link rel="stylesheet" href="SCB.styles.css" />
     <link rel="icon" href="data:,">
+
+    <!-- Loading screen: mirrors MainLayout (top bar, content, bottom bar) so the switch to the
+         real layout is seamless. Classes are prefixed "boot-" so they can never clash with the
+         scoped styles of MainLayout.razor.css. Keep the values in sync with that file. -->
+    <style>
+        html {
+            font-size: 112.5%; /* same as MainLayout.razor */
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: #ffffff;
+        }
+
+        #boot {
+            z-index: 900; /* above the app, below #blazor-error-ui */
+            transition: opacity 0.3s ease;
+        }
+
+            #boot.boot-hide {
+                opacity: 0;
+                pointer-events: none;
+            }
+
+        .boot-page {
+            --ms-purple-classic: #5C2D91;
+            --ms-purple: #512BD4;
+            --on-purple: #ffffff;
+            --ms-purple-light: #6E4AE0;
+            --bar-h: 3.5rem;
+            --icon-box: 3rem;
+            --icon-size: 1.5rem;
+            --edge: 0.5rem;
+            --align: calc(var(--edge) + (var(--icon-box) - var(--icon-size)) / 2);
+            --glyph-inset: calc(var(--icon-size) * 3 / 24);
+            --line: rgba(255, 255, 255, 0.22);
+            position: fixed;
+            inset: 0;
+            display: grid;
+            grid-template-rows: auto minmax(0, 1fr) auto;
+            background: #ffffff;
+            color: #1b1b1b;
+            font-size: 1rem;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+            font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+            overflow: hidden;
+            overscroll-behavior: none;
+            touch-action: none;
+        }
+
+        .boot-bar {
+            display: grid;
+            grid-template-columns: var(--icon-box) minmax(0, 1fr) var(--icon-box);
+            align-items: center;
+            height: var(--bar-h);
+            box-sizing: border-box;
+            overflow: hidden;
+            background: var(--ms-purple);
+            color: var(--on-purple);
+        }
+
+        .boot-topbar {
+            grid-row: 1;
+            height: calc(var(--bar-h) + env(safe-area-inset-top, 0px));
+            padding: env(safe-area-inset-top, 0px) calc(var(--edge) + env(safe-area-inset-right, 0px)) 0 calc(var(--edge) + env(safe-area-inset-left, 0px));
+            background-image: linear-gradient(90deg, var(--ms-purple-classic), var(--ms-purple) 55%, var(--ms-purple-light));
+            box-shadow: 0 1px 0 var(--line);
+        }
+
+        .boot-bottombar {
+            grid-row: 3;
+            height: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px));
+            padding: 0 calc(var(--edge) + env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) calc(var(--edge) + env(safe-area-inset-left, 0px));
+            background-image: linear-gradient(270deg, var(--ms-purple-classic), var(--ms-purple) 55%, var(--ms-purple-light));
+            box-shadow: 0 -1px 0 var(--line);
+        }
+
+        .boot-title {
+            margin: 0;
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: 600;
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .boot-copyright {
+            margin: 0;
+            text-align: center;
+            font-size: 0.8125rem;
+            line-height: 1.3;
+            opacity: 0.92;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .boot-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: var(--icon-box);
+            height: var(--icon-box);
+        }
+
+            .boot-icon svg {
+                width: var(--icon-size);
+                height: var(--icon-size);
+                flex: none;
+                fill: currentColor;
+            }
+
+        .boot-spacer {
+            width: var(--icon-box);
+        }
+
+        .boot-content {
+            grid-row: 2;
+            min-width: 0;
+            min-height: 0;
+            overflow-x: hidden;
+            overflow-y: auto;
+            box-sizing: border-box;
+            padding: 1.25rem var(--align);
+            padding-left: calc(var(--align) + var(--glyph-inset) + env(safe-area-inset-left, 0px));
+            padding-right: calc(var(--align) + var(--glyph-inset) + env(safe-area-inset-right, 0px));
+        }
+
+        /* Centered spinner */
+        .boot-spinner-wrap {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .boot-spinner {
+            width: 3rem;
+            height: 3rem;
+            box-sizing: border-box;
+            border: 0.3rem solid rgba(81, 43, 212, 0.2); /* faint --ms-purple track */
+            border-top-color: #512BD4; /* --ms-purple */
+            border-radius: 50%;
+            animation: boot-spin 0.9s linear infinite;
+        }
+
+        @keyframes boot-spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .boot-spinner {
+                animation-duration: 2.5s;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .boot-page {
+                --bar-h: 3.25rem;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
     <div class="status-bar-safe-area"></div>
 
-    <div id="app">Loading...</div>
+    <div id="app"></div>
+
+    <!-- Loading screen: an overlay on top of #app, so it stays up for a minimum time
+         even when Blazor is ready sooner (see the script below). -->
+    <div id="boot" class="boot-page">
+
+            <!-- TOP BAR -->
+            <header class="boot-bar boot-topbar">
+                <span class="boot-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z" /></svg>
+                </span>
+                <h1 class="boot-title"></h1>
+                <span class="boot-spacer" aria-hidden="true"></span>
+            </header>
+
+            <!-- CONTENT -->
+            <main class="boot-content" id="boot-message">
+                <div class="boot-spinner-wrap" role="status" aria-label="Loading">
+                    <div class="boot-spinner"></div>
+                </div>
+            </main>
+
+            <!-- BOTTOM BAR -->
+            <footer class="boot-bar boot-bottombar">
+                <span class="boot-spacer" aria-hidden="true"></span>
+                <p class="boot-copyright">&copy; <span id="boot-year"></span> All rights reserved.</p>
+                <span class="boot-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" /></svg>
+                </span>
+            </footer>
+
+        </div>
 
     <script>
-                    window.addEventListener('error', function (e) {
-                        var app = document.getElementById('app');
-                        if (app) app.textContent = e.message + ' | ' + navigator.userAgent;
-                    });
+        document.getElementById('boot-year').textContent = new Date().getFullYear();
+
+        // The loading screen stays up for at least this long (milliseconds), and longer if
+        // Blazor has not rendered yet. Change this value to taste (3000 - 5000).
+        var BOOT_MIN_MS = 1700;
+
+        (function () {
+            var boot = document.getElementById('boot');
+            var app = document.getElementById('app');
+            var started = Date.now();
+            var rendered = false;
+            var failed = false;
+
+            function tryHide() {
+                if (!rendered || failed) return;
+                var wait = BOOT_MIN_MS - (Date.now() - started);
+                if (wait > 0) { setTimeout(tryHide, wait); return; }
+                boot.classList.add('boot-hide');
+                setTimeout(function () { boot.remove(); }, 400);
+            }
+
+            // Blazor has rendered as soon as #app gets its first child.
+            function check() {
+                if (app.childNodes.length > 0) { rendered = true; tryHide(); return true; }
+                return false;
+            }
+            if (!check()) {
+                var observer = new MutationObserver(function () {
+                    if (check()) observer.disconnect();
+                });
+                observer.observe(app, { childList: true });
+            }
+
+            // Keep the screen (with its error text) up if startup fails.
+            window.addEventListener('error', function () { failed = true; });
+        })();
+
+        // Show startup errors inside the content area so the bars stay visible.
+        window.addEventListener('error', function (e) {
+            var target = document.getElementById('boot-message');
+            if (target) target.textContent = e.message + ' | ' + navigator.userAgent;
+        });
     </script>
 
     <script src="_framework/blazor.webview.js" autostart="false"></script>
